@@ -16,7 +16,7 @@
     - [Changing or adding the formMetadata dynamically](#changing-or-adding-the-formMetadata-dynamically)
       - [Using the formMetadata](#using-the-formmetadata)
       - [Using the customProps](#using-the-customprops)
-    - [Using custom event handlers](#using-custom-event-handlers)
+  - [Using custom event handlers](#using-custom-event-handlers)
 
 # A Brief Background
 The FormsAPI was developed at the onset of the project when the first form was produced for Travela. It was developed in order to help developers in the Travela project to produce subsequent forms rapidly and in such a way that all forms would have the same feel and would be produced in a very consistent manner. A quick glance at the forms in the application, you'll be quick to notice that all the forms are created using the same building blocks.
@@ -353,7 +353,7 @@ render() {
 }
 ```
 
-NB: The `formMetadata` can be imported from a seperate file. This is how the complete form example [above](#a-complete-form-example) can be improved
+NB: The `formMetadata` can be imported from a separate file. This is how the complete form example [above](#a-complete-form-example) can be improved
 
 ### Improving the complete form example with InputRenderer
 ```js
@@ -380,7 +380,7 @@ class DemoForm extends PureComponent {
     console.log(values);
   }
 
-  myCustomeValidator = (field) => {
+  validator = (field) => {
     // some form validation code
     // it can be named anything as long as the correct name is passed in the FormContext below
     // this is optional, the API provides a default validator
@@ -390,8 +390,8 @@ class DemoForm extends PureComponent {
     const {errors, values} = this.state;
     const { renderInput } = new InputRenderer(formMetadata)
     return (
-      // uses default validator if `myCustomeValidator` is undefined
-      <FormContext targetForm={this} errors={errors} values={values} validatorName="myCustomeValidator">
+      // uses default validator if `validator` is undefined
+      <FormContext targetForm={this} errors={errors} values={values} validatorName="validator">
         <form onSubmit={this.handleSubmit}>
           {renderInput('fullname', 'text')}
           {renderInput('age', 'number')}
@@ -409,7 +409,7 @@ class DemoForm extends PureComponent {
 
 export default DemoForm;
 ```
-Our form now looks leaner and it's complete with event handlers for collecting data into the forms state for all the input types in it, and a default validator if `myCustomeValidator` is undefined. We can now create dozens of input fields without bursting realistic number of lines threshold for a single file.
+Our form now looks leaner and it's complete with event handlers for collecting data into the forms state for all the input types in it, and a default validator if `validator` is undefined. We can now create dozens of input fields without bursting realistic number of lines threshold for a single file.
 
 We can get creative as we wish and group the inputs rendered in the form into classes of form `fieldset`s.
 
@@ -527,7 +527,7 @@ import formMetadata from './DemoFormMetadata';
 class DemoForm extends PureComponent {
 ...
 
-  myValidator = getDefaultBlanksValidatorFor(this);
+  validator = getDefaultBlanksValidatorFor(this);
 
   customHandleChangeInput = (e) => {
     const { name, value } = e.target;
@@ -538,14 +538,14 @@ class DemoForm extends PureComponent {
         ...prevState.values,
         [name]: value
       }
-    }), () => this.myValidator(name))
+    }), () => this.validator(name))
   }
 
   render() {
     const {errors, values} = this.state;
     const { renderInput } = new InputRenderer(formMetadata)
     return (
-      <FormContext targetForm={this} errors={errors} values={values} validatorName="myValidator">
+      <FormContext targetForm={this} errors={errors} values={values} validatorName="validator">
         <form onSubmit={this.handleSubmit}>
           ...
           {renderInput('city', 'dropdown-select', {onChange: this.customHandleChangeInput})}
@@ -558,7 +558,7 @@ class DemoForm extends PureComponent {
 ```
 
 ##### Custom handlers for other input types
-They require a handler that takes the value of the seelcted choice e.g. a `city`, `date` etc.
+They require a handler that takes the value of the selected choice e.g. a `city`, `date` etc.
 
 ``` js
 
@@ -569,7 +569,7 @@ import formMetadata from './DemoFormMetadata';
 class DemoForm extends PureComponent {
 ...
 
-  myValidator = getDefaultBlanksValidatorFor(this);
+  validator = getDefaultBlanksValidatorFor(this);
 
   onChangeBirthday = (date, inputName='birthday') => {
     // some special onChange birthday behaviour code
@@ -580,7 +580,7 @@ class DemoForm extends PureComponent {
         ...prevState.values,
         [inputName]: date.format('YYYY-MM-DD')
       }
-    }), () => this.myValidator(inputName))
+    }), () => this.validator(inputName))
   }
 
   onChangeCity = (city, inputName='city') => {
@@ -592,14 +592,14 @@ class DemoForm extends PureComponent {
         ...prevState.values,
         [inputName]: city
       }
-    }), () => this.myValidator(inputName))
+    }), () => this.validator(inputName))
   }
 
   render() {
     const {errors, values} = this.state;
     const { renderInput } = new InputRenderer(formMetadata)
     return (
-      <FormContext targetForm={this} errors={errors} values={values} validatorName="myValidator">
+      <FormContext targetForm={this} errors={errors} values={values} validatorName="validator">
         <form onSubmit={this.handleSubmit}>
           ...
           {renderInput('birthday', 'date', {onChange: date => this.onChangeBirthday(date)})}
